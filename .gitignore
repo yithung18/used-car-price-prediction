@@ -1,0 +1,17 @@
+# Python local files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.venv/
+env/
+ENV/
+
+# OS/IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

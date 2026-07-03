@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Used Car Price Prediction — Powered by Random Forest Machine Learning. Get an accurate price estimate for any used car in Malaysia.">
+    <title>AutoValuate — Used Car Price Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- NAVIGATION                                                        -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <span class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+                        <circle cx="7" cy="17" r="2" />
+                        <path d="M9 17h6" />
+                        <circle cx="17" cy="17" r="2" />
+                    </svg>
+                </span>
+                <span class="logo-text">Auto<span class="logo-accent">Valuate</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="#predict" class="nav-link">Predict</a>
+                <a href="#comparison" class="nav-link">Models</a>
+                <a href="#performance" class="nav-link">Performance</a>
+                <a href="#insights" class="nav-link">Insights</a>
+                <a href="#about" class="nav-link">About</a>
+            </div>
+            <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- HERO SECTION                                                      -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="hero" class="hero">
+        <div class="hero-bg">
+            <div class="hero-gradient-orb orb-1"></div>
+            <div class="hero-gradient-orb orb-2"></div>
+            <div class="hero-gradient-orb orb-3"></div>
+            <div class="hero-grid"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                Powered by Random Forest Machine Learning
+            </div>
+            <h1 class="hero-title">
+                Know Your Car's
+                <span class="gradient-text">True Value</span>
+            </h1>
+            <p class="hero-subtitle">
+                Get accurate used car price predictions using the best-performing
+                Random Forest model trained on thousands of real Malaysian market listings.
+            </p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number" data-target="0" id="stat-models">—</span>
+                    <span class="stat-label">Car Models</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" data-target="0" id="stat-accuracy">—</span>
+                    <span class="stat-label">Model R²</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" data-target="0" id="stat-samples">—</span>
+                    <span class="stat-label">Data Samples</span>
+                </div>
+            </div>
+            <a href="#predict" class="hero-cta">
+                <span>Get Price Estimate</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+            </a>
+        </div>
+        <div class="scroll-indicator">
+            <div class="mouse">
+                <div class="mouse-wheel"></div>
+            </div>
+            <span>Scroll to explore</span>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- PREDICTION SECTION                                                -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="predict" class="section predict-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Price Prediction</span>
+                <h2 class="section-title">Estimate Your Car's Value</h2>
+                <p class="section-desc">Fill in the details below and our Random Forest model will predict the market
+                    price.</p>
+            </div>
+
+            <div class="predict-layout">
+                <form id="prediction-form" class="predict-form">
+                    <!-- Car Model -->
+                    <div class="form-group form-group-full">
+                        <label for="car_model" class="form-label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                <path d="M3 9h18M9 21V9" />
+                            </svg>
+                            Car Model
+                        </label>
+                        <div class="select-wrapper">
+                            <input type="text" id="car_model_search" class="form-input" placeholder="Search car model…"
+                                autocomplete="off">
+                            <div id="car_model_dropdown" class="search-dropdown hidden"></div>
+                            <input type="hidden" id="car_model" name="car_model" required>
+                        </div>
+                    </div>
+
+                    <!-- Year -->
+                    <div class="form-group">
+                        <label for="year" class="form-label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="3" y1="10" x2="21" y2="10" />
+                            </svg>
+                            Manufacturing Year
+                        </label>
+                        <input type="number" id="year" name="year" class="form-input" placeholder="e.g. 2020" required>
+                        <span class="form-hint" id="year-hint"></span>
+                    </div>
+
+                    <!-- Fuel Type -->
+                    <div class="form-group">
+                        <label for="fuel_type" class="form-label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M3 22V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v17" />
+                                <path
+                                    d="M13 10h4a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.15-.35L19.5 5" />
+                                <path d="M3 22h10" />
+                            </svg>
+                            Fuel Type
+                        </label>
+                        <select id="fuel_type" name="fuel_type" class="form-select" required>
+                            <option value="" disabled selected>Select fuel type</option>
+                        </select>
+                    </div>
+
+                    <!-- Transmission -->
+                    <div class="form-group">
+                        <label for="transmission" class="form-label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="6" r="2" />
+                                <circle cx="6" cy="18" r="2" />
+                                <circle cx="18" cy="18" r="2" />
+                                <line x1="12" y1="8" x2="12" y2="12" />
+                                <line x1="12" y1="12" x2="6" y2="16" />
+                                <line x1="12" y1="12" x2="18" y2="16" />
+                            </svg>
+                            Transmission
+                        </label>
+                        <select id="transmission" name="transmission" class="form-select" required>
+                            <option value="" disabled selected>Select transmission</option>
+                        </select>
+                    </div>
+
+                    <!-- Mileage -->
+                    <div class="form-group">
+                        <label for="mileage" class="form-label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 12m-10 0a10 10 0 1 0 20 0 10 10 0 1 0-20 0" />
+                                <path d="M12 12l4-4" />
+                                <path d="M12 7v1" />
+                            </svg>
+                            Mileage (km)
+                        </label>
+                        <input type="number" id="mileage" name="mileage" class="form-input" placeholder="e.g. 50000"
+                            required>
+                        <span class="form-hint" id="mileage-hint"></span>
+                    </div>
+
+                    <!-- Engine -->
+                    <div class="form-group">
+                        <label for="engine" class="form-label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="2" y="6" width="20" height="12" rx="2" />
+                                <path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01" />
+                            </svg>
+                            Engine (Liters)
+                        </label>
+                        <input type="number" id="engine" name="engine" step="0.1" class="form-input"
+                            placeholder="e.g. 1.5" required>
+                        <span class="form-hint" id="engine-hint"></span>
+                    </div>
+
+                    <!-- Seats -->
+                    <div class="form-group">
+                        <label for="seat" class="form-label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M16 6V4a2 2 0 0 0-4 0v2" />
+                                <path d="M18 9h2a1 1 0 0 1 0 2h-1" />
+                                <path d="M4 11h1a1 1 0 1 0 0-2H4" />
+                                <path
+                                    d="M6 9a6 6 0 0 1 12 0c0 2.22-.67 3.28-1.34 4.24-.35.5-.66.97-.66 1.76v2a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2c0-.79-.31-1.26-.66-1.76C6.67 12.28 6 11.22 6 9Z" />
+                            </svg>
+                            Number of Seats
+                        </label>
+                        <select id="seat" name="seat" class="form-select" required>
+                            <option value="" disabled selected>Select seats</option>
+                        </select>
+                    </div>
+
+                    <!-- Owner Type -->
+                    <div class="form-group">
+                        <label for="owner_type" class="form-label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            Owner Number
+                        </label>
+                        <select id="owner_type" name="owner_type" class="form-select" required>
+                            <option value="" disabled selected>Select owner</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="form-group form-group-full">
+                        <button type="submit" id="predict-btn" class="predict-btn" disabled>
+                            <span class="btn-text">Predict Price</span>
+                            <span class="btn-loader hidden">
+                                <span class="spinner"></span>
+                                Analyzing…
+                            </span>
+                            <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Results Card -->
+                <div id="results-panel" class="results-panel hidden">
+                    <div class="results-card">
+                        <div class="results-header">
+                            <div class="results-icon">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                                </svg>
+                            </div>
+                            <span class="results-tag">Estimated Market Price</span>
+                        </div>
+                        <div class="results-price" id="results-price">RM 0</div>
+                        <div class="results-car" id="results-car">—</div>
+                        <div class="results-model-badge" id="results-model-badge">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                                <path d="M2 17l10 5 10-5" />
+                                <path d="M2 12l10 5 10-5" />
+                            </svg>
+                            <span>Predicted by Random Forest</span>
+                        </div>
+                        <div class="results-details" id="results-details"></div>
+                        <div class="results-disclaimer">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="16" x2="12" y2="12" />
+                                <line x1="12" y1="8" x2="12.01" y2="8" />
+                            </svg>
+                            This is an estimate based on historical data. Actual prices may vary.
+                        </div>
+                        <button id="reset-btn" class="reset-btn" type="button">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                <path d="M3 3v5h5" />
+                            </svg>
+                            Predict Another
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- MODEL COMPARISON SECTION                                          -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="comparison" class="section comparison-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Algorithm Comparison</span>
+                <h2 class="section-title">Model Selection Results</h2>
+                <p class="section-desc">Three ensemble regressors were evaluated. Random Forest delivered the best
+                    overall performance.</p>
+            </div>
+
+            <div class="comparison-grid" id="comparison-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- MODEL PERFORMANCE SECTION                                         -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="performance" class="section performance-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Best Model Performance</span>
+                <h2 class="section-title">Random Forest Results</h2>
+                <p class="section-desc">The selected Random Forest model delivers the highest accuracy among all
+                    evaluated algorithms.</p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card metric-primary">
+                    <div class="metric-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                        </svg>
+                    </div>
+                    <div class="metric-value" id="metric-r2">—</div>
+                    <div class="metric-name">R² Score</div>
+                    <div class="metric-desc">Coefficient of Determination</div>
+                    <div class="metric-bar">
+                        <div class="metric-bar-fill" id="r2-bar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 20V10M18 20V4M6 20v-4" />
+                        </svg>
+                    </div>
+                    <div class="metric-value" id="metric-accuracy">—</div>
+                    <div class="metric-name">Accuracy</div>
+                    <div class="metric-desc">Testing Set Score</div>
+                    <div class="metric-bar">
+                        <div class="metric-bar-fill" id="acc-bar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 6v6l4 2" />
+                        </svg>
+                    </div>
+                    <div class="metric-value" id="metric-mae">—</div>
+                    <div class="metric-name">MAE (RM)</div>
+                    <div class="metric-desc">Mean Absolute Error</div>
+                    <div class="metric-bar">
+                        <div class="metric-bar-fill" id="mae-bar" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- FEATURE IMPORTANCE SECTION                                        -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="insights" class="section insights-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Feature Insights</span>
+                <h2 class="section-title">What Drives the Price?</h2>
+                <p class="section-desc">See which features have the biggest impact on used car prices.</p>
+            </div>
+
+            <div class="importance-container">
+                <div class="importance-chart" id="importance-chart">
+                    <!-- Bars rendered by JS -->
+                </div>
+                <div class="importance-info">
+                    <div class="info-card">
+                        <h3>Understanding Feature Importance</h3>
+                        <p>Feature importance reveals which vehicle attributes most influence the predicted price. A
+                            higher importance score means the feature has a greater effect on the model's prediction.
+                        </p>
+                        <ul class="info-list">
+                            <li>
+                                <span class="info-dot"></span>
+                                <strong>Car Model</strong> — Brand & model reputation drive value
+                            </li>
+                            <li>
+                                <span class="info-dot"></span>
+                                <strong>Year</strong> — Newer cars command premium prices
+                            </li>
+                            <li>
+                                <span class="info-dot"></span>
+                                <strong>Mileage</strong> — Lower mileage means higher value
+                            </li>
+                            <li>
+                                <span class="info-dot"></span>
+                                <strong>Engine</strong> — Engine size correlates with price tier
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- ABOUT SECTION                                                     -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="about" class="section about-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Methodology</span>
+                <h2 class="section-title">How It Works</h2>
+                <p class="section-desc">A transparent look at our machine learning pipeline.</p>
+            </div>
+
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <div class="step-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                    </div>
+                    <h3>Data Collection</h3>
+                    <p>Thousands of real used car listings scraped from <strong>metacar.com</strong>, a Malaysian
+                        automotive marketplace.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <div class="step-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                        </svg>
+                    </div>
+                    <h3>Preprocessing</h3>
+                    <p>Noise removal, outlier removal via IQR, and log-transform of the target variable.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <div class="step-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                            <path d="M2 17l10 5 10-5" />
+                            <path d="M2 12l10 5 10-5" />
+                        </svg>
+                    </div>
+                    <h3>Model Training</h3>
+                    <p>Three ensemble regressors compared — <strong>Random Forest</strong> (best), XGBoost and Gradient
+                        Boosting — with 75/25 train-test split.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">04</div>
+                    <div class="step-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                    </div>
+                    <h3>Prediction</h3>
+                    <p>Your inputs are encoded identically to the training pipeline and passed to the pre-trained Random
+                        Forest model. The log-prediction is reverted to produce the RM price.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- FOOTER                                                            -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <span class="logo-icon-sm">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+                        <circle cx="7" cy="17" r="2" />
+                        <path d="M9 17h6" />
+                        <circle cx="17" cy="17" r="2" />
+                    </svg>
+                </span>
+                <span class="logo-text">Auto<span class="logo-accent">Valuate</span></span>
+            </div>
+            <p class="footer-text">Project — Used Car Price Prediction using Machine Learning</p>
+            <p class="footer-credit">Wong Yi Thung · MMU</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
